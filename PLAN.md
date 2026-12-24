@@ -4,7 +4,7 @@ Components:
 MySQL
 Apache Kafka
 Kafka Connect (Debezium MySQL connector)
-Temporal container )registers the connector config via Kafka connect api)
+Temporal container (registers the connector config via Kafka connect api)
 Node.js app
 Prometheus
 Grafana 
@@ -12,16 +12,16 @@ ElasticSearch
 Filebeat (Log Collector)
 
 Operations:
--MySQL deployment in docker
- and configuration: seed data - Import tables structure, create user and Passwords, binlog
--Apache Kafka deployment (brokers deployment) in docker
- and configuration 
--Kafka connect deploy and config
--Temporal container runs, registers the connector config (Debezium MySQL connector) via Kafka connect api 
- DB Changes update/insert/delete events captured in kafka (change data capture - with Debezium MySQL Connector)
+- MySQL deployment in docker
+  and configuration: seed data - Import tables structure, create user and Passwords, binlog
+- Apache Kafka deployment (brokers deployment) in docker
+  and configuration 
+- Kafka connect deploy and config
+- Temporal container runs, registers the connector config (Debezium MySQL connector) via Kafka connect api 
+  DB Changes update/insert/delete events captured in kafka (change data capture - with Debezium MySQL Connector)
 - Consumer application Node.js deployment 
   App consumes db change from Kafka topic -> logs the change to console in JSON format & increase counter per table name + operation
- in the app  memory (counters status exposed at :65530/metrics)
+  in the app  memory (counters status exposed at :65530/metrics)
 - Elasticsearch deployment and configuration in docker
 - Filebeat Log collector deployment and configuration in docker
   Collects logs from Node.js app -> Saved them in Elastic search cluster
