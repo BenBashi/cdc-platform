@@ -1,0 +1,69 @@
+{
+  "uid": "cdc-overview",
+  "title": "CDC Overview",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "piechart",
+      "title": "Changes in the last hour by operation",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "x": 0, "y": 0, "w": 8, "h": 10 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "prometheus" },
+          "expr": "round(sum by (operation) (increase(cdc_events_total{operation!=\"snapshot\"}[1h])))",
+          "legendFormat": "{{operation}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "pieType": "pie",
+        "displayLabels": ["name", "value"],
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "values": ["value", "percent"]
+        },
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }
+      }
+    },
+    {
+      "id": 2,
+      "type": "table",
+      "title": "Raw CDC events",
+      "datasource": { "type": "elasticsearch", "uid": "elasticsearch" },
+      "gridPos": { "x": 8, "y": 0, "w": 16, "h": 20 },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "elasticsearch", "uid": "elasticsearch" },
+          "query": "type:cdc_event",
+          "timeField": "@timestamp",
+          "metrics": [
+            { "id": "1", "type": "raw_data", "settings": { "size": "500" } }
+          ],
+          "bucketAggs": []
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "_id": true, "_index": true, "_type": true, "_source": true,
+              "highlight": true, "sort": true, "type": true
+            },
+            "indexByName": { "@timestamp": 0, "database": 1, "table": 2, "operation": 3 }
+          }
+        }
+      ]
+    }
+  ]
+}
