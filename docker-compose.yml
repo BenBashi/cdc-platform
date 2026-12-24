@@ -39,3 +39,46 @@ services:
       timeout: 10s
       retries: 10
       start_period: 20s
+  
+  connect:
+    image: quay.io/debezium/connect:3.8
+    restart: always
+    depends_on:
+      kafka:
+        condition: service_healthy
+    ports:
+      - "8083:8083"
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: 1
+      CONFIG_STORAGE_TOPIC: my_connect_configs
+      OFFSET_STORAGE_TOPIC: my_connect_offsets
+      STATUS_STORAGE_TOPIC: my_connect_statuses
+      CONNECT_KEY_CONVERTER_SCHEMAS_ENABLE: "false"
+      CONNECT_VALUE_CONVERTER_SCHEMAS_ENABLE: "false"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://connect:8083/connectors"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  connect-init:
+    image: quay.io/debezium/connect:3.8
+    depends_on:
+      connect:
+        condition: service_healthy
+      mysql:
+        condition: service_healthy
+    volumes:
+      - ./connect/mysql-connector.json:/mysql-connector.json:ro
+    entrypoint:
+      - curl
+      - --fail
+      - -X
+      - PUT
+      - -H
+      - "Content-Type: application/json"
+      - --data
+      - "@/mysql-connector.json"
+      - http://connect:8083/connectors/mysql-connector/config
