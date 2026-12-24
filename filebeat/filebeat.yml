@@ -1,0 +1,35 @@
+filebeat.autodiscover:
+  providers:
+    - type: docker
+      templates:
+        - condition:
+            contains:
+              docker.container.name: consumer
+          config:
+            - type: filestream
+              id: container-${data.docker.container.id}
+              file_identity.native: ~
+              prospector.scanner.symlinks: true
+              close.on_state_change.removed: false
+              paths:
+                - /var/lib/docker/containers/${data.docker.container.id}/*.log
+              parsers:
+                - container: ~
+                - ndjson:
+                    target: ""
+
+processors:
+  - drop_event:
+      when:
+        not:
+          equals:
+            type: cdc_event
+  - include_fields:
+      fields: ["type", "database", "table", "operation", "before", "after"]
+
+setup.ilm.enabled: false
+setup.template.enabled: false
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  index: "cdc-events"
