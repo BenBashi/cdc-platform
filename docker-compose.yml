@@ -82,3 +82,16 @@ services:
       - --data
       - "@/mysql-connector.json"
       - http://connect:8083/connectors/mysql-connector/config
+  
+  consumer:
+    build: ./consumer
+    restart: always
+    depends_on:
+      kafka:
+        condition: service_healthy
+      connect-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BROKERS: kafka:9092
+    ports:
+      - "65530:65530"
