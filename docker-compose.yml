@@ -8,3 +8,5 @@ services:
       MYSQL_DATABASE: shop
       MYSQL_USER: app_user
       MYSQL_PASSWORD: app_pass
+    volumes:
+      - ./mysql/initdb:/docker-entrypoint-initdb.d:ro
