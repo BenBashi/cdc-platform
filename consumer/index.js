@@ -13,6 +13,13 @@ const eventsCounter = new client.Counter({
   labelNames: ['table', 'operation'],
 });
 
+// Start every series at 0
+for (const table of ['customers', 'orders']) {
+  for (const operation of ['insert', 'update', 'delete']) {
+    eventsCounter.inc({ table, operation }, 0);
+  }
+}
+
 // The /metrics endpoint
 const server = http.createServer(async (req, res) => {
   if (req.url !== '/metrics') {
